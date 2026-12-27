@@ -18,7 +18,7 @@
   <form class="meal-form" method="post"
         action="{{ url_for('edit', meal_id=meal.id) if meal else url_for('add') }}">
     <label>Meal name
-      <input name="name" required value="{{ meal.name if meal else '' }}">
+      <input name="name" required maxlength="5o" value="{{ meal.name if meal else '' }}">
     </label>
     <label>Type
       <select name="meal_type">
