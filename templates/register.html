@@ -1,0 +1,17 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1>Register</h1>
+<form class="meal-form" method="post" action="/register">
+<label>Username
+<input name="username" required>
+</label>
+<label>Password
+<input type="password" name="password" required>
+</label>
+<label>Confirm password
+<input type="password" name="confirmation" required>
+</label>
+<button>Register</button>
+</form>
+{% endblock %}
