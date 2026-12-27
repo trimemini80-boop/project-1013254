@@ -52,7 +52,7 @@
           <li>
             <span><strong>{{ m.name }}</strong><br>{{ m.meal_type }}, {{ m.calories }} kcal</span>
             <a href="{{ url_for('edit', meal_id=m.id) }}">Edit</a>
-            <form method="post" action="{{ url_for('delete', meal_id=m.id) }}">
+            <form method="post" action="{{ url_for('delete', meal_id=m.id) }}" onsubmit="return confirm('Delete this meal?')">
               <button class="delete">Delete</button>
             </form>
           </li>
