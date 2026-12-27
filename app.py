@@ -89,6 +89,7 @@ def add():
         "INSERT INTO meals (name, meal_type, calories, day) VALUES (?, ?, ?, ?)", values
     )
     db.commit()
+    flash("Meal added.")
     return redirect(url_for("index", day=values[3]))
 
 
@@ -106,6 +107,7 @@ def edit(meal_id):
             (*values, meal_id),
         )
         db.commit()
+        flash("Meal updated.")
         return redirect(url_for("index", day=values[3]))
     return render_template("index.html", meal=meal, day=meal["day"], types=MEAL_TYPES)
 
@@ -116,6 +118,7 @@ def delete(meal_id):
     db = get_db()
     db.execute("DELETE FROM meals WHERE id = ?", (meal_id,))
     db.commit()
+    flash ("Meal deleted.")
     return redirect(url_for("index", day=meal["day"]))
 
 
