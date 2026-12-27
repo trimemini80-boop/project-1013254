@@ -26,15 +26,8 @@ def close_db(error):
 
 def init_db():
     with app.app_context():
-        get_db().execute(
-            """CREATE TABLE IF NOT EXISTS meals (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                name TEXT NOT NULL,
-                meal_type TEXT NOT NULL,
-                calories INTEGER NOT NULL,
-                day TEXT NOT NULL
-            )"""
-        )
+        with open("schema.sql") as file:
+            get_db().executescript(file.read())
         get_db().commit()
 
 
