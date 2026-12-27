@@ -12,3 +12,4 @@ li span { flex: 1; }
 .delete { background: #a12d2d; }
 .error { color: #a12d2d; font-weight: bold; }
 .success {color:green; font-weight:bold; }
+button:hover {filter:brightness(1.5);}
