@@ -8,3 +8,8 @@ Data is stored in SQLite (`meals.db`, created automatically).
     py app.py
 
 Then open http://127.0.0.1:5000
+
+## Features
+- Success messages after adding,editing and deleting
+- Confirmation before deleting a meal
+- Meal names limited to 50 characters
