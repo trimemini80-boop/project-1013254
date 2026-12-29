@@ -1,22 +1,28 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meal and Calorie Tracker</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meal and Calorie Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
 </head>
 <body>
-<nav>
-<a href="/">Home</a>
-<a href="/register">Register</a>
-<a href="/login">Log in</a>
-</nav>
-<main>
-{% for message in get_flashed_messages() %}
-<p class="error">{{ message }}</p>
-{% endfor %}
-{% block content %}{% endblock %}
-</main>
+  <main>
+    <nav>
+      {% if session.user_id %}
+        <a href="{{ url_for('index') }}">Home</a>
+        <a href="{{ url_for('logout') }}">Log out</a>
+      {% else %}
+        <a href="{{ url_for('register') }}">Register</a>
+        <a href="{{ url_for('login') }}">Log in</a>
+      {% endif %}
+    </nav>
+
+    {% for message in get_flashed_messages() %}
+      <p class="{{ 'success' if message.startswith(('Meal', 'Goal', 'Account')) else 'error' }}">{{ message }}</p>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </main>
 </body>
 </html>

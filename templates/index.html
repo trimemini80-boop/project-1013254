@@ -1,81 +1,67 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meal and Calorie Tracker</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-<main>
-<h1>Meal and Calorie Tracker</h1>
-<p><a href="{{ url_for('logout') }}">Log out</a></p>
+{% extends "layout.html" %}
 
-{% for message in get_flashed_messages() %}
-<p class="{{ 'success' if message.startswith(('Meal', 'Goal')) else 'error' }}">{{ message }}</p>
-{% endfor %}
+{% block content %}
+  <h1>Meal and Calorie Tracker</h1>
 
-<h2>{{ "Edit meal" if meal else "Add a meal" }}</h2>
-<form class="meal-form" method="post"
-action="{{ url_for('edit', meal_id=meal.id) if meal else url_for('add') }}">
-<label>Meal name
-<input name="name" required maxlength="50" autofocus value="{{ meal.name if meal else '' }}">
-</label>
-<label>Type
-<select name="meal_type">
-{% for t in types %}
-<option {% if meal and meal.meal_type == t %}selected{% endif %}>{{ t }}</option>
-{% endfor %}
-</select>
-</label>
-<label>Calories
-<input type="number" name="calories" min="0" max="10000" required
-value="{{ meal.calories if meal else '' }}">
-</label>
-<label>Date
-<input type="date" name="day" required value="{{ day }}">
-</label>
-<button>{{ "Save changes" if meal else "Add meal" }}</button>
-{% if meal %}<a href="{{ url_for('index', day=day) }}">Cancel</a>{% endif %}
-</form>
+  <h2>{{ "Edit meal" if meal else "Add a meal" }}</h2>
+  <form class="meal-form" method="post"
+        action="{{ url_for('edit', meal_id=meal.id) if meal else url_for('add') }}">
+    <label>Meal name
+      <input name="name" required maxlength="50" autofocus value="{{ meal.name if meal else '' }}">
+    </label>
+    <label>Type
+      <select name="meal_type">
+        {% for t in types %}
+          <option {% if meal and meal.meal_type == t %}selected{% endif %}>{{ t }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Calories
+      <input type="number" name="calories" min="0" max="10000" required
+             value="{{ meal.calories if meal else '' }}">
+    </label>
+    <label>Date
+      <input type="date" name="day" required value="{{ day }}">
+    </label>
+    <button>{{ "Save changes" if meal else "Add meal" }}</button>
+    {% if meal %}<a href="{{ url_for('index', day=day) }}">Cancel</a>{% endif %}
+  </form>
 
-{% if not meal %}
-<form class="day-picker" method="get">
-<label>Show day <input type="date" name="day" value="{{ day }}"></label>
-<button>Show</button>
-</form>
+  {% if not meal %}
+    <form class="day-picker" method="get">
+      <label>Show day <input type="date" name="day" value="{{ day }}"></label>
+      <button>Show</button>
+    </form>
 
-<form method="post" action="{{ url_for('set_goal') }}">
-<label>Daily goal (kcal)
-<input type="number" name="goal" min="1" max="10000" required value="{{ goal }}">
-</label>
-<button>Save goal</button>
-</form>
+    <form method="post" action="{{ url_for('set_goal') }}">
+      <label>Daily goal (kcal)
+        <input type="number" name="goal" min="1" max="10000" required value="{{ goal }}">
+      </label>
+      <button>Save goal</button>
+    </form>
 
-<p class="total">Total: <strong>{{ total }} kcal</strong> of {{ goal }} kcal</p>
-<progress max="{{ goal }}" value="{{ total }}"></progress>
-{% if left >= 0 %}
-<p>{{ left }} kcal left.</p>
-{% else %}
-<p class="error">{{ -left }} kcal over your goal.</p>
-{% endif %}
+    <p class="total">Total: <strong>{{ total }} kcal</strong> of {{ goal }} kcal</p>
+    <progress max="{{ goal }}" value="{{ total }}"></progress>
+    {% if left >= 0 %}
+      <p>{{ left }} kcal left.</p>
+    {% else %}
+      <p class="error">{{ -left }} kcal over your goal.</p>
+    {% endif %}
 
-{% if meals %}
-<ul>
-{% for m in meals %}
-<li>
-<span><strong>{{ m.name }}</strong><br>{{ m.meal_type }}, {{ m.calories }} kcal</span>
-<a href="{{ url_for('edit', meal_id=m.id) }}">Edit</a>
-<form method="post" action="{{ url_for('delete', meal_id=m.id) }}" onsubmit="return confirm('Delete this meal?')">
-<button class="delete">Delete</button>
-</form>
-</li>
-{% endfor %}
-</ul>
-{% else %}
-<p>No meals for this day yet. Add one above.</p>
-{% endif %}
-{% endif %}
-</main>
-</body>
-</html>
+    {% if meals %}
+      <ul>
+        {% for m in meals %}
+          <li>
+            <span><strong>{{ m.name }}</strong><br>{{ m.meal_type }}, {{ m.calories }} kcal</span>
+            <a href="{{ url_for('edit', meal_id=m.id) }}">Edit</a>
+            <form method="post" action="{{ url_for('delete', meal_id=m.id) }}" onsubmit="return confirm('Delete this meal?')">
+              <button class="delete">Delete</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p>No meals for this day yet. Add one above.</p>
+    {% endif %}
+  {% endif %}
+{% endblock %}
