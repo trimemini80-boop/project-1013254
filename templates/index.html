@@ -49,7 +49,9 @@
     {% endif %}
 
     {% if meals %}
-      <ul>
+      <label>Search meals <input type="search" id="search" placeholder="Type a meal name"></label>
+      <p id="no-match" hidden>No meals match your search.</p>
+      <ul id="meal-list">
         {% for m in meals %}
           <li>
             <span><strong>{{ m.name }}</strong><br>{{ m.meal_type }}, {{ m.calories }} kcal</span>
@@ -64,4 +66,23 @@
       <p>No meals for this day yet. Add one above.</p>
     {% endif %}
   {% endif %}
+
+  <script>
+    // Live search: hide the meals whose name does not contain the typed text
+    const search = document.querySelector("#search");
+    if (search) {
+      search.addEventListener("input", function () {
+        const text = search.value.trim().toLowerCase();
+        let shown = 0;
+        for (const item of document.querySelectorAll("#meal-list li")) {
+          const name = item.querySelector("strong").textContent.toLowerCase();
+          const match = name.includes(text);
+          // style.display works even if the stylesheet sets its own display on li
+          item.style.display = match ? "" : "none";
+          if (match) shown++;
+        }
+        document.querySelector("#no-match").hidden = shown > 0;
+      });
+    }
+  </script>
 {% endblock %}
