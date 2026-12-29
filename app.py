@@ -3,7 +3,7 @@ from datetime import date
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
-from helpers import check_registration
+from helpers import check_registration, login_required
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "dev-key-for-school-project"
@@ -55,40 +55,76 @@ def read_form():
 
 
 def get_meal(meal_id):
-    meal = get_db().execute("SELECT * FROM meals WHERE id = ?", (meal_id,)).fetchone()
+    """Return one of the logged-in user's meals, or show a 404 page."""
+    meal = get_db().execute(
+        "SELECT meals.id, meals.meal_type, meals.day, foods.name, foods.calories "
+        "FROM meals JOIN foods ON meals.food_id = foods.id "
+        "WHERE meals.id = ? AND meals.user_id = ?",
+        (meal_id, session["user_id"]),
+    ).fetchone()
     if meal is None:
         abort(404)
     return meal
 
 
+def get_food_id(name, calories):
+    """Find this user's food, or create it, and return its id."""
+    db = get_db()
+    food = db.execute(
+        "SELECT id FROM foods WHERE user_id = ? AND name = ? AND calories = ?",
+        (session["user_id"], name, calories),
+    ).fetchone()
+    if food:
+        return food["id"]
+    cursor = db.execute(
+        "INSERT INTO foods (user_id, name, calories) VALUES (?, ?, ?)",
+        (session["user_id"], name, calories),
+    )
+    return cursor.lastrowid
+
+
 @app.route("/")
+@login_required
 def index():
     day = request.args.get("day") or date.today().isoformat()
-    meals = get_db().execute(
-        "SELECT * FROM meals WHERE day = ? ORDER BY id", (day,)
+    db = get_db()
+    meals = db.execute(
+        "SELECT meals.id, meals.meal_type, meals.day, foods.name, foods.calories "
+        "FROM meals JOIN foods ON meals.food_id = foods.id "
+        "WHERE meals.user_id = ? AND meals.day = ? ORDER BY meals.id",
+        (session["user_id"], day),
     ).fetchall()
-    total = sum(meal["calories"] for meal in meals)
+    total = db.execute(
+        "SELECT COALESCE(SUM(foods.calories), 0) AS total "
+        "FROM meals JOIN foods ON meals.food_id = foods.id "
+        "WHERE meals.user_id = ? AND meals.day = ?",
+        (session["user_id"], day),
+    ).fetchone()["total"]
     return render_template(
         "index.html", meals=meals, total=total, day=day, types=MEAL_TYPES, meal=None
     )
 
 
 @app.route("/add", methods=["POST"])
+@login_required
 def add():
     values, error = read_form()
     if error:
         flash(error)
         return redirect(url_for("index"))
+    name, meal_type, calories, day = values
     db = get_db()
     db.execute(
-        "INSERT INTO meals (name, meal_type, calories, day) VALUES (?, ?, ?, ?)", values
+        "INSERT INTO meals (user_id, food_id, meal_type, day) VALUES (?, ?, ?, ?)",
+        (session["user_id"], get_food_id(name, calories), meal_type, day),
     )
     db.commit()
     flash("Meal added.")
-    return redirect(url_for("index", day=values[3]))
+    return redirect(url_for("index", day=day))
 
 
 @app.route("/edit/<int:meal_id>", methods=["GET", "POST"])
+@login_required
 def edit(meal_id):
     meal = get_meal(meal_id)
     if request.method == "POST":
@@ -96,22 +132,27 @@ def edit(meal_id):
         if error:
             flash(error)
             return redirect(url_for("edit", meal_id=meal_id))
+        name, meal_type, calories, day = values
         db = get_db()
         db.execute(
-            "UPDATE meals SET name = ?, meal_type = ?, calories = ?, day = ? WHERE id = ?",
-            (*values, meal_id),
+            "UPDATE meals SET food_id = ?, meal_type = ?, day = ? "
+            "WHERE id = ? AND user_id = ?",
+            (get_food_id(name, calories), meal_type, day, meal_id, session["user_id"]),
         )
         db.commit()
         flash("Meal updated.")
-        return redirect(url_for("index", day=values[3]))
+        return redirect(url_for("index", day=day))
     return render_template("index.html", meal=meal, day=meal["day"], types=MEAL_TYPES)
 
 
 @app.route("/delete/<int:meal_id>", methods=["POST"])
+@login_required
 def delete(meal_id):
     meal = get_meal(meal_id)
     db = get_db()
-    db.execute("DELETE FROM meals WHERE id = ?", (meal_id,))
+    db.execute(
+        "DELETE FROM meals WHERE id = ? AND user_id = ?", (meal_id, session["user_id"])
+    )
     db.commit()
     flash("Meal deleted.")
     return redirect(url_for("index", day=meal["day"]))
