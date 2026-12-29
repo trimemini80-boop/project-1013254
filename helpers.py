@@ -27,3 +27,17 @@ def login_required(f):
 def calories_left(goal, total):
     """Return how many calories remain today (negative if over the goal)."""
     return goal - total
+
+
+def sort_by_calories(meals):
+    """Selection sort: return the meals from most to fewest calories."""
+    ranked = list(meals)
+    for i in range(len(ranked)):
+        # Find the biggest meal in the part that is not sorted yet
+        biggest = i
+        for j in range(i + 1, len(ranked)):
+            if ranked[j]["calories"] > ranked[biggest]["calories"]:
+                biggest = j
+        # Swap it into position i
+        ranked[i], ranked[biggest] = ranked[biggest], ranked[i]
+    return ranked

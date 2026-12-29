@@ -3,7 +3,7 @@ from datetime import date
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
-from helpers import calories_left, check_registration, login_required
+from helpers import calories_left, check_registration, login_required, sort_by_calories
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "dev-key-for-school-project"
@@ -104,7 +104,7 @@ def index():
         "SELECT goal FROM users WHERE id = ?", (session["user_id"],)
     ).fetchone()["goal"]
     return render_template(
-        "index.html", meals=meals, total=total, day=day, types=MEAL_TYPES, meal=None,
+        "index.html", meals=sort_by_calories(meals), total=total, day=day, types=MEAL_TYPES, meal=None,
         goal=goal, left=calories_left(goal, total)
     )
 
