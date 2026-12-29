@@ -3,7 +3,7 @@ from datetime import date
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash, generate_password_hash
-from helpers import check_registration, login_required
+from helpers import calories_left, check_registration, login_required
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "dev-key-for-school-project"
@@ -100,9 +100,30 @@ def index():
         "WHERE meals.user_id = ? AND meals.day = ?",
         (session["user_id"], day),
     ).fetchone()["total"]
+    goal = db.execute(
+        "SELECT goal FROM users WHERE id = ?", (session["user_id"],)
+    ).fetchone()["goal"]
     return render_template(
-        "index.html", meals=meals, total=total, day=day, types=MEAL_TYPES, meal=None
+        "index.html", meals=meals, total=total, day=day, types=MEAL_TYPES, meal=None,
+        goal=goal, left=calories_left(goal, total)
     )
+
+
+@app.route("/goal", methods=["POST"])
+@login_required
+def set_goal():
+    try:
+        goal = int(request.form.get("goal", ""))
+    except ValueError:
+        goal = 0
+    if not 1 <= goal <= 10000:
+        flash("Enter a goal between 1 and 10000.")
+        return redirect(url_for("index"))
+    db = get_db()
+    db.execute("UPDATE users SET goal = ? WHERE id = ?", (goal, session["user_id"]))
+    db.commit()
+    flash("Goal updated.")
+    return redirect(url_for("index"))
 
 
 @app.route("/add", methods=["POST"])
