@@ -1,7 +1,9 @@
 import sqlite3
 from datetime import date
 
-from flask import Flask, abort, flash, g, redirect, render_template, request, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
+from werkzeug.security import check_password_hash, generate_password_hash
+from helpers import check_registration
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "dev-key-for-school-project"
@@ -111,8 +113,64 @@ def delete(meal_id):
     db = get_db()
     db.execute("DELETE FROM meals WHERE id = ?", (meal_id,))
     db.commit()
-    flash ("Meal deleted.")
+    flash("Meal deleted.")
     return redirect(url_for("index", day=meal["day"]))
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirmation = request.form.get("confirmation", "")
+
+        error = check_registration(username, password, confirmation)
+        if error:
+            flash(error)
+            return redirect(url_for("register"))
+
+        try:
+            db = get_db()
+            db.execute(
+                "INSERT INTO users (username, hash) VALUES (?, ?)",
+                (username, generate_password_hash(password)),
+            )
+            db.commit()
+        except sqlite3.IntegrityError:
+            flash("That username is taken.")
+            return redirect(url_for("register"))
+
+        flash("Account created.")
+        return redirect(url_for("login"))
+
+    return render_template("register.html")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        session.clear()
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        user = get_db().execute(
+            "SELECT * FROM users WHERE username = ?", (username,)
+        ).fetchone()
+
+        if user is None or not check_password_hash(user["hash"], password):
+            flash("Invalid username or password.")
+            return redirect(url_for("login"))
+
+        session["user_id"] = user["id"]
+        return redirect("/")
+
+    return render_template("login.html")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
 
 
 init_db()
