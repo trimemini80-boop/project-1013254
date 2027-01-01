@@ -1,8 +1,9 @@
 # Meal and Calorie Tracker
-Name:Trim Emini
+Name: Trim Emini
+
 Student code: 1013254
 ## Demo Video
-{Watch the demo}(https://youtu.be/68xo3BTQX4o)
+[Watch the demo](https://youtu.be/68xo3BTQX4o)
 
 ## About
 A Flask app to add, view, edit and delete meals and see total calories per day.
