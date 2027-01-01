@@ -13,10 +13,9 @@ Data is stored in SQLite (`meals.db`).
 It is for people who want to keep track of their calories
 
 ## Run
-1. `python -m pip install -r requirements.txt`
-2. First time only: `python -c "from app import init_db; init_db()"`
-3. `python -m flask run`
-4. Open http://127.0.0.1:5000
+1. `pip install -r requirements.txt`
+2. `flask run` (or `python -m flask run` if that isn't recognized)
+3. Open http://127.0.0.1:5000
 
 ## Features
 - Register, log in and log out
