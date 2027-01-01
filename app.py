@@ -32,6 +32,8 @@ def init_db():
             get_db().executescript(file.read())
         get_db().commit()
 
+init_db()
+
 
 def read_form():
     """Return (values, error) for the meal form."""
